@@ -35,7 +35,7 @@ export const Mask: React.FC<MaskProps> = ({ editMode, visible }) => {
         localStorage.setItem('autodarts-projector-mask', JSON.stringify(config));
     }, [config]);
 
-    const handleMouseDown = (e: React.MouseEvent) => {
+    const handleMouseDown = () => {
         if (editMode) setDragging(true);
     };
 
