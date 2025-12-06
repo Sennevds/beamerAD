@@ -1,0 +1,45 @@
+services:
+  backend:
+    build: ./backend
+    expose:
+      - "3000"
+    environment:
+      - AUTODARTS_EMAIL=${AUTODARTS_EMAIL}
+      - AUTODARTS_PASSWORD=${AUTODARTS_PASSWORD}
+      - AUTODARTS_BOARD_ID=${AUTODARTS_BOARD_ID}
+      - MOCK_MODE=${MOCK_MODE}
+      - MOCK_PLAYERS=${MOCK_PLAYERS}
+      - MOCK_TYPE=${MOCK_TYPE}
+    labels:
+      - "traefik.enable=true"
+      # Route socket.io traffic to backend
+      - "traefik.http.routers.autodarts-backend.rule=Host(`autodarts.local`) && PathPrefix(`/socket.io/`)"
+      - "traefik.http.services.autodarts-backend.loadbalancer.server.port=3000"
+      - "traefik.http.routers.autodarts-backend.entrypoints=web"
+    volumes:
+      - ./backend/lib:/app/lib
+    networks:
+      - autodarts-net
+      # - traefik_proxy # Uncomment if you have an external proxy network
+
+  frontend:
+    build: ./frontend
+    expose:
+      - "80"
+    depends_on:
+      - backend
+    labels:
+      - "traefik.enable=true"
+      # Route everything else to frontend
+      - "traefik.http.routers.autodarts-frontend.rule=Host(`autodarts.local`)"
+      - "traefik.http.services.autodarts-frontend.loadbalancer.server.port=80"
+      - "traefik.http.routers.autodarts-frontend.entrypoints=web"
+    networks:
+      - autodarts-net
+      # - traefik_proxy 
+
+networks:
+  autodarts-net:
+    driver: bridge
+  # traefik_proxy:
+  #   external: true

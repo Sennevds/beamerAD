@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #000;
+  color: #fff;
+  overflow: hidden; /* Prevent scrolling for projection */
+  margin: 0;
+  padding: 0;
+  font-family: 'Courier New', Courier, monospace; /* Fallback */
+}
+
+/* Hide scrollbars */
+::-webkit-scrollbar {
+  display: none;
+}
