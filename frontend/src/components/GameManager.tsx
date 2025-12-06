@@ -31,6 +31,7 @@ export const GameManager: React.FC = () => {
     const [state, setState] = useState<GameState | null>(null);
     const [editMode, setEditMode] = useState(false);
     const [maskVisible, setMaskVisible] = useState(true);
+    const [rotation, setRotation] = useState(0);
 
     useEffect(() => {
         function onConnect() { setIsConnected(true); }
@@ -44,6 +45,10 @@ export const GameManager: React.FC = () => {
         socket.on('disconnect', onDisconnect);
         socket.on('autodarts_state', onState);
 
+        // Load saved settings
+        const savedRotation = localStorage.getItem('autodarts-projector-rotation');
+        if (savedRotation) setRotation(parseInt(savedRotation));
+
         return () => {
             socket.off('connect', onConnect);
             socket.off('disconnect', onDisconnect);
@@ -55,60 +60,92 @@ export const GameManager: React.FC = () => {
         const handleKey = (e: KeyboardEvent) => {
             if (e.key === 'c') setEditMode(prev => !prev);
             if (e.key === 'h') setMaskVisible(prev => !prev);
+            if (e.key === 'p') {
+                setRotation(prev => {
+                    let next = 0;
+                    if (prev === 0) next = 90;
+                    else if (prev === 90) next = 270;
+                    else next = 0;
+
+                    localStorage.setItem('autodarts-projector-rotation', next.toString());
+                    return next;
+                });
+            }
         };
         window.addEventListener('keydown', handleKey);
         return () => window.removeEventListener('keydown', handleKey);
     }, []);
 
+    // Container style for rotation
+    const containerStyle: React.CSSProperties = rotation === 0 ? {} : {
+        position: 'fixed',
+        left: '50%',
+        top: '50%',
+        width: '100vh',
+        height: '100vw',
+        transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+        transformOrigin: 'center center'
+    };
+
     return (
-        <div className="w-screen h-screen relative bg-slate-900 text-white font-sans overflow-hidden select-none">
-            <Mask editMode={editMode} visible={maskVisible} />
+        <div
+            className="w-screen h-screen relative bg-slate-900 text-white font-sans overflow-hidden select-none"
+            style={rotation === 0 ? undefined : { overflow: 'visible' }} // Allow container to overflow viewport when rotated
+        >
+            <div style={containerStyle} className="relative w-full h-full">
+                <Mask editMode={editMode} visible={maskVisible} rotation={rotation} />
 
-            {/* Official Blue Gradient Background */}
-            <div className="fixed inset-0 bg-gradient-to-b from-[#1e3a8a] to-[#0f172a] z-0 pointer-events-none"></div>
+                {/* Official Blue Gradient Background */}
+                <div className="fixed inset-0 bg-gradient-to-b from-[#1e3a8a] to-[#0f172a] z-0 pointer-events-none"></div>
 
-            {/* UI Layer */}
-            <div className="relative z-10 w-full h-full flex flex-col pointer-events-none">
+                {/* UI Layer */}
+                <div className="relative z-10 w-full h-full flex flex-col pointer-events-none">
 
-                {/* Connection Status Overlay (only when issues) */}
-                {!isConnected && (
-                    <div className="absolute top-0 left-0 w-full h-1 bg-red-600 animate-pulse z-50"></div>
-                )}
+                    {/* Connection Status Overlay (only when issues) */}
+                    {!isConnected && (
+                        <div className="absolute top-0 left-0 w-full h-1 bg-red-600 animate-pulse z-50"></div>
+                    )}
 
-                {/* Game Content */}
-                {!state ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-gray-500 animate-pulse">
-                        <div className="text-4xl font-bold mb-4 tracking-widest text-slate-400">WAITING FOR AUTODARTS...</div>
-                        <div className="text-sm border border-slate-700 px-4 py-2 rounded bg-slate-800/50 backdrop-blur">
-                            {isConnected ? 'SERVER CONNECTED' : 'SERVER DISCONNECTED'}
+                    {/* Game Content */}
+                    {!state ? (
+                        <div className="flex-1 flex flex-col items-center justify-center text-gray-500 animate-pulse">
+                            <div className="text-4xl font-bold mb-4 tracking-widest text-slate-400">WAITING FOR AUTODARTS...</div>
+                            <div className="text-sm border border-slate-700 px-4 py-2 rounded bg-slate-800/50 backdrop-blur">
+                                {isConnected ? 'SERVER CONNECTED' : 'SERVER DISCONNECTED'}
+                            </div>
                         </div>
-                    </div>
-                ) : (
-                    <>
-                        {/* Match Info Header */}
-                        <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4 text-xs font-bold text-slate-400 uppercase tracking-widest z-50 bg-[#0f172a]/50 px-4 py-1 rounded-full backdrop-blur-sm border border-slate-700/50">
-                            <div>{state.gameMode}</div>
-                            <div className="w-px h-full bg-slate-600"></div>
-                            <div>{state.gameVariant}</div>
-                            <div className="w-px h-full bg-slate-600"></div>
-                            <div>Best of 3 Sets</div> {/* Mock, ideally from state */}
-                        </div>
+                    ) : (
+                        <>
+                            {/* Match Info Header */}
+                            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4 text-xs font-bold text-slate-400 uppercase tracking-widest z-50 bg-[#0f172a]/50 px-4 py-1 rounded-full backdrop-blur-sm border border-slate-700/50">
+                                <div>{state.gameMode}</div>
+                                <div className="w-px h-full bg-slate-600"></div>
+                                <div>{state.gameVariant}</div>
+                                <div className="w-px h-full bg-slate-600"></div>
+                                <div>Best of 3 Sets</div> {/* Mock, ideally from state */}
+                            </div>
 
-                        {/* View Switcher */}
-                        <div className="flex-1 mt-10">
-                            {state.gameMode === 'Cricket' ? (
-                                <CricketDisplay players={state.players} cricketState={state.cricketState} />
-                            ) : (
-                                <X01Display
-                                    players={state.players}
-                                    currentTurnScore={state.currentTurnScore || 0}
-                                    currentThrows={state.currentThrows || []}
-                                />
-                            )}
-                        </div>
-                    </>
-                )}
+                            {/* View Switcher */}
+                            <div className="flex-1 mt-10">
+                                {state.gameMode === 'Cricket' ? (
+                                    <CricketDisplay players={state.players} cricketState={state.cricketState} />
+                                ) : (
+                                    <X01Display
+                                        players={state.players}
+                                        currentTurnScore={state.currentTurnScore || 0}
+                                        currentThrows={state.currentThrows || []}
+                                    />
+                                )}
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
+
+            {/* Info overlay for rotation (temporary feedback) */}
+            {/* {rotation !== 0 && (
+                <div className="fixed bottom-4 right-4 text-xs text-slate-600 z-50">Rot: {rotation}°</div>
+            )} */}
         </div>
     );
 };
