@@ -30,8 +30,39 @@ export const GameManager: React.FC = () => {
     const [isConnected, setIsConnected] = useState(socket.connected);
     const [state, setState] = useState<GameState | null>(null);
     const [editMode, setEditMode] = useState(false);
-    const [maskVisible, setMaskVisible] = useState(true);
-    const [rotation, setRotation] = useState(0);
+
+    // Lazy load state from localStorage to prevent overwriting on initial render
+    const [maskVisible, setMaskVisible] = useState(() => {
+        const saved = localStorage.getItem('autodarts-projector-mask-visible');
+        return saved !== null ? saved === 'true' : true;
+    });
+
+    const [rotation, setRotation] = useState(() => {
+        const saved = localStorage.getItem('autodarts-projector-rotation');
+        return saved ? parseInt(saved) : 0;
+    });
+
+    const [maskConfig, setMaskConfig] = useState(() => {
+        const saved = localStorage.getItem('autodarts-projector-mask');
+        try {
+            return saved ? JSON.parse(saved) : {
+                x: 50,
+                y: 50,
+                radius: 35,
+                scaleX: 1.0,
+                scaleY: 1.0,
+            };
+        } catch (e) {
+            console.error("Failed to parse saved mask config", e);
+            return {
+                x: 50,
+                y: 50,
+                radius: 35,
+                scaleX: 1.0,
+                scaleY: 1.0,
+            };
+        }
+    });
 
     useEffect(() => {
         function onConnect() { setIsConnected(true); }
@@ -45,16 +76,20 @@ export const GameManager: React.FC = () => {
         socket.on('disconnect', onDisconnect);
         socket.on('autodarts_state', onState);
 
-        // Load saved settings
-        const savedRotation = localStorage.getItem('autodarts-projector-rotation');
-        if (savedRotation) setRotation(parseInt(savedRotation));
-
         return () => {
             socket.off('connect', onConnect);
             socket.off('disconnect', onDisconnect);
             socket.off('autodarts_state', onState);
         };
     }, []);
+
+    useEffect(() => {
+        localStorage.setItem('autodarts-projector-mask', JSON.stringify(maskConfig));
+    }, [maskConfig]);
+
+    useEffect(() => {
+        localStorage.setItem('autodarts-projector-mask-visible', maskVisible.toString());
+    }, [maskVisible]);
 
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
@@ -93,7 +128,13 @@ export const GameManager: React.FC = () => {
             style={rotation === 0 ? undefined : { overflow: 'visible' }} // Allow container to overflow viewport when rotated
         >
             <div style={containerStyle} className="relative w-full h-full">
-                <Mask editMode={editMode} visible={maskVisible} rotation={rotation} />
+                <Mask
+                    editMode={editMode}
+                    visible={maskVisible}
+                    rotation={rotation}
+                    config={maskConfig}
+                    onChange={setMaskConfig}
+                />
 
                 {/* Official Blue Gradient Background */}
                 <div className="fixed inset-0 bg-gradient-to-b from-[#1e3a8a] to-[#0f172a] z-0 pointer-events-none"></div>
@@ -128,12 +169,17 @@ export const GameManager: React.FC = () => {
                             {/* View Switcher */}
                             <div className="flex-1 mt-10">
                                 {state.gameMode === 'Cricket' ? (
-                                    <CricketDisplay players={state.players} cricketState={state.cricketState} />
+                                    <CricketDisplay
+                                        players={state.players}
+                                        cricketState={state.cricketState}
+                                        maskConfig={maskConfig}
+                                    />
                                 ) : (
                                     <X01Display
                                         players={state.players}
                                         currentTurnScore={state.currentTurnScore || 0}
                                         currentThrows={state.currentThrows || []}
+                                        maskConfig={maskConfig}
                                     />
                                 )}
                             </div>
@@ -141,11 +187,6 @@ export const GameManager: React.FC = () => {
                     )}
                 </div>
             </div>
-
-            {/* Info overlay for rotation (temporary feedback) */}
-            {/* {rotation !== 0 && (
-                <div className="fixed bottom-4 right-4 text-xs text-slate-600 z-50">Rot: {rotation}°</div>
-            )} */}
         </div>
     );
 };
