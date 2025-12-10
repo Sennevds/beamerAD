@@ -89,24 +89,84 @@ class AutodartsWebSocket {
 
     handleMatchEvent(data) {
         console.log(`🎮 [Match] Received match state update`);
-        console.log(`📋 [Match] Data structure:`, JSON.stringify(data, null, 2).substring(0, 500));
-        // Enrich data with Gravatar images if email is present
-        if (data && data.players && Array.isArray(data.players)) {
-            console.log(`👥 [Match] Processing ${data.players.length} players`);
-            data.players = data.players.map(p => {
-                let image = p.image || p.photoUrl || p.avatarUrl;
-                if (!image && p.email) {
-                    const md5 = require('md5');
-                    const hash = md5(p.email.trim().toLowerCase());
-                    image = `https://www.gravatar.com/avatar/${hash}?d=mp`;
-                }
-                return { ...p, image };
-            });
-        }
 
-        this.lastState = data;
+        // Transform Autodarts API response to frontend-friendly format
+        const transformedState = this.transformMatchData(data);
+
+        this.lastState = transformedState;
         console.log(`🔄 [Match] Emitting autodarts_state to frontend`);
-        this.onEventCallback('autodarts_state', data);
+        console.log(`📋 [Match] Transformed data:`, JSON.stringify(transformedState, null, 2).substring(0, 300));
+        this.onEventCallback('autodarts_state', transformedState);
+    }
+
+    transformMatchData(data) {
+        if (!data) return null;
+
+        // Extract basic game info
+        const gameMode = data.variant === 'Cricket' ? 'Cricket' : 'X01';
+        const baseScore = data.settings?.baseScore || 501;
+        const gameVariant = `${baseScore}`;
+
+        // Get current player index
+        const currentPlayerIndex = data.player || 0;
+
+        // Transform players array
+        const players = (data.players || []).map((p, index) => {
+            // Get player name
+            const name = p.name || p.user?.name || 'Unknown';
+
+            // Get avatar - try multiple sources
+            let image = p.image;
+            if (!image) image = p.user?.avatarUrl;
+            if (!image) image = p.avatarUrl;
+            if (!image) {
+                const md5 = require('md5');
+                const hash = md5(name.trim().toLowerCase());
+                image = `https://www.gravatar.com/avatar/${hash}?d=mp`;
+            }
+
+            // Get stats from the stats array
+            const stats = data.stats && data.stats[index];
+            const legStats = stats?.legStats || {};
+
+            // For X01: calculate remaining score (baseScore - points thrown)
+            // legStats.score is the points thrown in this leg, so remaining = baseScore - points thrown
+            const remainingScore = baseScore - (legStats.score || 0);
+
+            return {
+                name,
+                score: remainingScore,
+                isCurrentPlayer: index === currentPlayerIndex,
+                average: legStats.average || 0,
+                checkoutPercentage: legStats.checkoutPercent || 0,
+                image
+            };
+        });
+
+        // Get current turn score and throws
+        const currentTurn = data.turns && data.turns.length > 0
+            ? data.turns[data.turns.length - 1]
+            : null;
+
+        const currentTurnScore = currentTurn?.points || data.turnScore || 0;
+
+        // Transform throws
+        const currentThrows = (currentTurn?.throws || []).map(t => ({
+            segment: t.segment?.number || 25,
+            multiplier: t.segment?.multiplier || 1
+        }));
+
+        console.log(`👥 [Match] Transformed: ${players.length} players, current player: ${currentPlayerIndex}, current turn score: ${currentTurnScore}`);
+
+        return {
+            gameMode,
+            gameVariant,
+            players,
+            status: data.finished ? 'finished' : 'playing',
+            matchId: data.id,
+            currentTurnScore,
+            currentThrows
+        };
     }
 
     listenToMatch(matchId) {
