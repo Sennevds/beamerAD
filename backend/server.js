@@ -63,6 +63,7 @@ async function startAutodarts() {
         // Initialize WS with a callback to send data to frontend
         autodartsWs = new AutodartsWebSocket(auth, boardId, (event, data) => {
             // Relay to all connected frontend clients
+            console.log(`📡 [Socket.IO] Broadcasting event "${event}" to ${io.engine.clientsCount} connected clients`);
             io.emit(event, data);
         });
 

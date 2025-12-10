@@ -65,10 +65,17 @@ export const GameManager: React.FC = () => {
     });
 
     useEffect(() => {
-        function onConnect() { setIsConnected(true); }
-        function onDisconnect() { setIsConnected(false); }
+        function onConnect() {
+            console.log('🔗 [GameManager] Connected to socket');
+            setIsConnected(true);
+        }
+        function onDisconnect() {
+            console.log('🔗 [GameManager] Disconnected from socket');
+            setIsConnected(false);
+        }
 
         function onState(data: any) {
+            console.log('🔄 [GameManager] Received state update:', data);
             setState(data);
         }
 

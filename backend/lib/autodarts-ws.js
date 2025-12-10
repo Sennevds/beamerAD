@@ -64,13 +64,17 @@ class AutodartsWebSocket {
     onMessage(dataRaw) {
         try {
             const msg = JSON.parse(dataRaw.toString());
+            console.log(`📨 [WS] Received message on channel: ${msg.channel}, type: ${msg.type}`);
             if (msg.channel === 'autodarts.boards') {
                 this.handleBoardEvent(msg.data);
             } else if (msg.channel === 'autodarts.matches') {
                 this.handleMatchEvent(msg.data);
+            } else {
+                console.log(`ℹ️  [WS] Unhandled channel: ${msg.channel}`, msg);
             }
         } catch (e) {
             console.error('Message parse error:', e.message);
+            console.error('Raw data:', dataRaw.toString().substring(0, 200));
         }
     }
 
@@ -84,8 +88,11 @@ class AutodartsWebSocket {
     }
 
     handleMatchEvent(data) {
+        console.log(`🎮 [Match] Received match state update`);
+        console.log(`📋 [Match] Data structure:`, JSON.stringify(data, null, 2).substring(0, 500));
         // Enrich data with Gravatar images if email is present
         if (data && data.players && Array.isArray(data.players)) {
+            console.log(`👥 [Match] Processing ${data.players.length} players`);
             data.players = data.players.map(p => {
                 let image = p.image || p.photoUrl || p.avatarUrl;
                 if (!image && p.email) {
@@ -98,6 +105,7 @@ class AutodartsWebSocket {
         }
 
         this.lastState = data;
+        console.log(`🔄 [Match] Emitting autodarts_state to frontend`);
         this.onEventCallback('autodarts_state', data);
     }
 
