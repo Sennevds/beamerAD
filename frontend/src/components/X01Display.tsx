@@ -21,23 +21,23 @@ interface X01DisplayProps {
 
 // Stats Sub-component
 const StatRow: React.FC<{ label: string, value: string, compact: boolean }> = ({ label, value, compact }) => (
-    <div className="flex justify-between items-center text-slate-300">
-        <span className={`text-slate-500 font-bold uppercase ${compact ? 'text-[9px]' : 'text-[10px]'}`}>{label}</span>
-        <span className="font-mono font-bold">{value}</span>
+    <div className="flex justify-between items-center text-proj-text-primary bg-proj-stat-bg px-2 py-1 rounded mb-1">
+        <span className={`text-proj-stat-label font-extra-bold uppercase ${compact ? 'text-xs' : 'text-sm'}`}>{label}</span>
+        <span className="font-mono font-ultra-bold text-proj-text-primary">{value}</span>
     </div>
 );
 
 // Throws Sub-component
 const TurnThrows: React.FC<{ throws: any[] }> = ({ throws }) => {
     return (
-        <div className="flex gap-1 justify-center mt-2">
+        <div className="flex gap-2 justify-center mt-2">
             {throws.map((t, i) => (
-                <div key={i} className="min-w-[2.5rem] px-2 h-8 flex items-center justify-center bg-slate-700/80 rounded border border-slate-600 text-white text-base font-bold uppercase shadow-sm">
+                <div key={i} className="min-w-[3rem] px-3 h-12 flex items-center justify-center bg-proj-throw-bg rounded-lg border-3 border-proj-border-normal text-proj-throw-text text-xl font-ultra-bold uppercase shadow-card">
                     {t.segment === 25 ? 'B' : (t.multiplier === 3 ? 'T' + t.segment : (t.multiplier === 2 ? 'D' + t.segment : t.segment))}
                 </div>
             ))}
             {[...Array(3 - throws.length)].map((_, i) => (
-                <div key={`empty-${i}`} className="w-10 h-8 bg-slate-800/50 rounded border border-slate-700/30"></div>
+                <div key={`empty-${i}`} className="w-12 h-12 bg-proj-bg rounded-lg border-3 border-proj-border-normal"></div>
             ))}
         </div>
     )
@@ -57,28 +57,28 @@ const PlayerWidget: React.FC<{
         <div
             style={style}
             className={`
-                absolute flex flex-col bg-[#2a3c5ecc]/90 backdrop-blur-md rounded-xl border-2 shadow-2xl overflow-hidden transition-all duration-500 ease-out
-                ${isHero ? 'border-ad-green ring-4 ring-ad-green/20 z-50' : 'border-slate-700/50 opacity-90 z-10'}
+                absolute flex flex-col bg-proj-card-primary rounded-xl border-6 shadow-glow overflow-hidden transition-all duration-500 ease-out
+                ${isHero ? 'border-proj-border-active shadow-card-active z-50' : 'border-proj-border-normal z-10'}
             `}
         >
             {/* Header */}
-            <div className={`flex items-center gap-3 bg-slate-900/40 border-b border-slate-700/30 ${isHero ? 'p-4' : 'p-2'}`}>
-                <div className={`rounded-full border border-slate-500 overflow-hidden bg-slate-800 ${isHero ? 'w-12 h-12' : 'w-8 h-8'}`}>
+            <div className={`flex items-center gap-3 bg-proj-card-secondary border-b-5 border-proj-border-normal ${isHero ? 'p-4' : 'p-2'}`}>
+                <div className={`rounded-full border-3 border-proj-border-normal overflow-hidden bg-proj-bg ${isHero ? 'w-16 h-16' : 'w-10 h-10'}`}>
                     <img src={avatarUrl} alt={player.name} className="w-full h-full object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <h2 className={`font-bold text-white uppercase tracking-wide truncate ${isHero ? 'text-2xl' : 'text-sm'}`}>
+                    <h2 className={`font-ultra-bold text-proj-text-inverse uppercase tracking-wide truncate ${isHero ? 'text-3xl' : 'text-lg'}`}>
                         {player.name}
                     </h2>
                     {isHero && player.isCurrentPlayer && (
-                        <div className="text-xs text-ad-green font-bold animate-pulse">THROWING</div>
+                        <div className="text-xl text-proj-active font-ultra-bold animate-pulse">THROWING</div>
                     )}
                 </div>
             </div>
 
             {/* Main Content */}
-            <div className={`flex flex-col items-center justify-center ${isHero ? 'p-6 gap-4' : 'p-2 gap-1'}`}>
-                <span className={`leading-none font-bold tabular-nums tracking-tighter text-white ${isHero ? 'text-[8rem]' : 'text-[3rem]'}`}>
+            <div className={`flex flex-col items-center justify-center bg-proj-score-bg ${isHero ? 'p-8 gap-4' : 'p-3 gap-2'}`}>
+                <span className={`leading-none font-ultra-bold tabular-nums tracking-tighter text-proj-score-text ${isHero ? 'text-[10rem]' : 'text-[4rem]'}`}>
                     {player.score}
                 </span>
 
@@ -138,7 +138,7 @@ export const X01Display: React.FC<X01DisplayProps> = ({ players, currentTurnScor
                                     zIndex: 60
                                 }}
                             >
-                                <div className="text-ad-text-sub text-center text-sm uppercase font-bold mb-1">Current Turn: {currentTurnScore}</div>
+                                <div className="text-proj-text-accent text-center text-2xl uppercase font-ultra-bold mb-2 bg-proj-header-bg px-4 py-2 rounded-lg border-3 border-proj-border-normal">Current Turn: {currentTurnScore}</div>
                                 <TurnThrows throws={currentThrows} />
                             </div>
                         )}

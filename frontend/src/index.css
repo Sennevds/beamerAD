@@ -12,7 +12,20 @@ body {
   overflow: hidden; /* Prevent scrolling for projection */
   margin: 0;
   padding: 0;
-  font-family: 'Courier New', Courier, monospace; /* Fallback */
+  font-family: 'Inter', 'Segoe UI', -apple-system, 'Helvetica Neue', sans-serif;
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure optimal text rendering for projection */
+* {
+  text-rendering: optimizeLegibility;
+}
+
+/* Bold headings by default */
+h1, h2, h3, h4, h5, h6, strong, b {
+  font-weight: 800;
 }
 
 /* Hide scrollbars */

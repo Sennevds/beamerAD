@@ -124,7 +124,7 @@ export const GameManager: React.FC = () => {
 
     return (
         <div
-            className="w-screen h-screen relative bg-slate-900 text-white font-sans overflow-hidden select-none"
+            className="w-screen h-screen relative bg-proj-bg text-white font-sans overflow-hidden select-none"
             style={rotation === 0 ? undefined : { overflow: 'visible' }} // Allow container to overflow viewport when rotated
         >
             <div style={containerStyle} className="relative w-full h-full">
@@ -136,33 +136,33 @@ export const GameManager: React.FC = () => {
                     onChange={setMaskConfig}
                 />
 
-                {/* Official Blue Gradient Background */}
-                <div className="fixed inset-0 bg-gradient-to-b from-[#1e3a8a] to-[#0f172a] z-0 pointer-events-none"></div>
+                {/* Black Background (removed gradient for projection clarity) */}
+                <div className="fixed inset-0 bg-proj-bg z-0 pointer-events-none"></div>
 
                 {/* UI Layer */}
                 <div className="relative z-10 w-full h-full flex flex-col pointer-events-none">
 
                     {/* Connection Status Overlay (only when issues) */}
                     {!isConnected && (
-                        <div className="absolute top-0 left-0 w-full h-1 bg-red-600 animate-pulse z-50"></div>
+                        <div className="absolute top-0 left-0 w-full h-3 bg-proj-border-accent animate-pulse z-50"></div>
                     )}
 
                     {/* Game Content */}
                     {!state ? (
-                        <div className="flex-1 flex flex-col items-center justify-center text-gray-500 animate-pulse">
-                            <div className="text-4xl font-bold mb-4 tracking-widest text-slate-400">WAITING FOR AUTODARTS...</div>
-                            <div className="text-sm border border-slate-700 px-4 py-2 rounded bg-slate-800/50 backdrop-blur">
+                        <div className="flex-1 flex flex-col items-center justify-center text-proj-text-accent animate-pulse">
+                            <div className="text-6xl font-extra-bold mb-4 tracking-widest text-proj-text-accent">WAITING FOR AUTODARTS...</div>
+                            <div className="text-2xl border-5 border-proj-border-normal px-8 py-4 rounded-lg bg-proj-card-primary font-bold text-proj-text-inverse">
                                 {isConnected ? 'SERVER CONNECTED' : 'SERVER DISCONNECTED'}
                             </div>
                         </div>
                     ) : (
                         <>
                             {/* Match Info Header */}
-                            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4 text-xs font-bold text-slate-400 uppercase tracking-widest z-50 bg-[#0f172a]/50 px-4 py-1 rounded-full backdrop-blur-sm border border-slate-700/50">
+                            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4 text-lg font-extra-bold text-proj-header-text uppercase tracking-widest z-50 bg-proj-header-bg px-6 py-3 rounded-full border-3 border-proj-border-normal">
                                 <div>{state.gameMode}</div>
-                                <div className="w-px h-full bg-slate-600"></div>
+                                <div className="w-px h-full bg-proj-border-normal"></div>
                                 <div>{state.gameVariant}</div>
-                                <div className="w-px h-full bg-slate-600"></div>
+                                <div className="w-px h-full bg-proj-border-normal"></div>
                                 <div>Best of 3 Sets</div> {/* Mock, ideally from state */}
                             </div>
 

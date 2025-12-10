@@ -22,15 +22,15 @@ const SEGMENTS = [20, 19, 18, 17, 16, 15, 25];
 // --- Components ---
 
 const CricketMarks: React.FC<{ count: number, closed: boolean }> = ({ count, closed }) => {
-    if (count === 0) return <div className="w-6 h-6" />;
+    if (count === 0) return <div className="w-8 h-8" />;
 
     return (
-        <div className={`w-6 h-6 flex items-center justify-center font-bold text-lg ${closed ? 'text-ad-green' : 'text-white'}`}>
+        <div className={`w-8 h-8 flex items-center justify-center font-ultra-bold text-2xl ${closed ? 'text-proj-cricket-closed' : 'text-proj-cricket-open'}`}>
             {count === 1 && '/'}
             {count === 2 && 'X'}
             {count >= 3 && (
-                <div className="w-5 h-5 rounded-full border-2 border-ad-green flex items-center justify-center">
-                    <div className="w-3 h-3 bg-ad-green rounded-full opacity-50" />
+                <div className="w-7 h-7 rounded-full border-3 border-proj-cricket-closed bg-proj-cricket-closed flex items-center justify-center">
+                    <div className="w-4 h-4 bg-proj-text-primary rounded-full" />
                 </div>
             )}
         </div>
@@ -42,33 +42,33 @@ const PlayerWidget: React.FC<{ player: Player, marks: (seg: number) => number, s
         <div
             style={style}
             className={`
-                absolute flex flex-col bg-[#243b61]/90 backdrop-blur-md rounded-2xl border border-slate-500/30 shadow-2xl overflow-hidden
-                ${player.isCurrentPlayer ? 'ring-4 ring-ad-green/40 border-ad-green z-30 scale-105' : 'z-10 opacity-90'}
+                absolute flex flex-col bg-proj-cricket-bg rounded-2xl border-5 shadow-glow overflow-hidden
+                ${player.isCurrentPlayer ? 'border-proj-border-active shadow-card-active z-30 scale-110' : 'border-proj-border-normal z-10'}
             `}
         >
             {/* Header */}
-            <div className={`flex items-center gap-3 p-3 border-b border-slate-600/50 ${player.isCurrentPlayer ? 'bg-slate-800/80' : 'bg-slate-800/40'}`}>
+            <div className={`flex items-center gap-3 p-4 border-b-5 border-proj-border-normal ${player.isCurrentPlayer ? 'bg-proj-card-secondary' : 'bg-proj-card-accent'}`}>
                 <img
                     src={player.image || "https://ui-avatars.com/api/?name=" + player.name}
-                    className="w-10 h-10 rounded-full border border-slate-500 bg-slate-800 object-cover"
+                    className="w-14 h-14 rounded-full border-3 border-proj-border-normal bg-proj-bg object-cover"
                     alt={player.name}
                 />
                 <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold uppercase truncate text-slate-200">{player.name}</div>
-                    <div className="text-xs font-mono text-slate-400">MPR: {player.mpr?.toFixed(1) || '0.0'}</div>
+                    <div className="text-lg font-ultra-bold uppercase truncate text-proj-text-inverse">{player.name}</div>
+                    <div className="text-sm font-bold text-proj-text-accent">MPR: {player.mpr?.toFixed(1) || '0.0'}</div>
                 </div>
-                <div className="text-3xl font-bold text-white">{player.score}</div>
+                <div className="text-5xl font-ultra-bold text-proj-text-inverse bg-proj-score-bg text-proj-score-text px-3 py-1 rounded-lg">{player.score}</div>
             </div>
 
             {/* Marks Grid */}
-            <div className="flex-1 flex flex-col p-2 gap-1">
+            <div className="flex-1 flex flex-col p-3 gap-2">
                 {SEGMENTS.map(seg => {
                     const count = marks(seg);
                     const closed = count >= 3;
 
                     return (
-                        <div key={seg} className="flex items-center justify-center gap-4 bg-slate-900/40 rounded px-2 py-1">
-                            <div className="font-bold text-slate-400 w-6 text-center">{seg === 25 ? 'B' : seg}</div>
+                        <div key={seg} className="flex items-center justify-center gap-4 bg-proj-card-secondary rounded-lg px-3 py-2 border-2 border-proj-border-normal">
+                            <div className="font-ultra-bold text-proj-text-inverse text-xl w-8 text-center">{seg === 25 ? 'B' : seg}</div>
                             <CricketMarks count={count} closed={closed} />
                         </div>
                     );
